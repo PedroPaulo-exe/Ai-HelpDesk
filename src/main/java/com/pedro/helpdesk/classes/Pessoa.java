@@ -36,7 +36,7 @@ public abstract class Pessoa implements Serializable {
     protected LocalDate dataCriacao = LocalDate.now();
 
     public Pessoa(){
-        addPerfil(Perfil.CLIENTE);
+        super();
     }
 
     public Pessoa(Integer id, String nome, String cpf, String email, String senha) {
@@ -47,7 +47,6 @@ public abstract class Pessoa implements Serializable {
         this.nome = nome;
         this.cpf = cpf;
         this.email = email;
-        addPerfil(Perfil.CLIENTE);
     }
 
 

@@ -41,7 +41,7 @@ public class Chamado implements Serializable {
         super();
         this.id = id;
         this.prioridade =  prioridade;
-        status = status;
+        this.status = status;
         this.titulo = titulo;
         Observacao = observacao;
         this.cliente = cliente;
@@ -77,7 +77,7 @@ public class Chamado implements Serializable {
     }
 
     public void setStatus(Status status) {
-        status = status;
+        this.status = status;
     }
 
     public Prioridade getPrioridade() {

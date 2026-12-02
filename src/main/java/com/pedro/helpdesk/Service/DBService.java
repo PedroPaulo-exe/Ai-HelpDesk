@@ -28,7 +28,7 @@ public class DBService {
 
 
     public void instanciaDB(){
-        Tecnico tecnico = new Tecnico(null, "Pedro","12365772560","slamail.com","123");
+        Tecnico tecnico = new Tecnico(null, "   Pedro","12365772560","slamail.com","123");
         tecnico.addPerfil(Perfil.ADMIN);
 
         Cliente cliente = new Cliente(null, "fulana","69846810490","cliente@gmail.com","ily");
