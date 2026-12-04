@@ -5,11 +5,11 @@ import com.pedro.helpdesk.classes.Chamado;
 import com.pedro.helpdesk.dtos.ChamadoDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import java.net.URI;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -33,5 +33,18 @@ public class ChamadoResource {
         List<Chamado> chamados = chamadoService.findAll();
         List<ChamadoDTO> chamadosDTO = chamados.stream().map(obj -> new ChamadoDTO(obj)).collect(Collectors.toList());
         return ResponseEntity.ok().body(chamadosDTO);
+    }
+
+    @PostMapping
+    public ResponseEntity<ChamadoDTO> salvarChamado(@Valid @RequestBody ChamadoDTO chamadoDTO) {
+        Chamado novoChamado = chamadoService.salvarChamado(chamadoDTO);
+        URI uri = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(novoChamado.getId()).toUri();
+        return ResponseEntity.created(uri).build();
+    }
+
+    @PutMapping(value = "/{id}")
+    public ResponseEntity<ChamadoDTO> atualizarChamado(@PathVariable Integer id, @Valid @RequestBody ChamadoDTO chamadoDTO) {
+        Chamado chamado = chamadoService.atualizarChamado(id, chamadoDTO);
+        return ResponseEntity.ok().body(new ChamadoDTO(chamado));
     }
 }
