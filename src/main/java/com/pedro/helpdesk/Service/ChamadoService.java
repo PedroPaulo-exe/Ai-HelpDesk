@@ -8,6 +8,7 @@ import com.pedro.helpdesk.enums.Prioridade;
 import com.pedro.helpdesk.enums.Status;
 import com.pedro.helpdesk.exception.ObjectNotFoundException;
 import com.pedro.helpdesk.repository.ChamadoRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -27,10 +28,15 @@ public class ChamadoService {
     @Autowired
     private ClienteService clienteService;
 
+    @Autowired
+    private IAService iaService;
+
+
     public Chamado buscarPorId(Integer id) {
         Optional<Chamado> chamado = chamadoRepository.findById(id);
         return chamado.orElseThrow(() -> new ObjectNotFoundException("Chamado não encontrado: " + id));
     }
+
 
     public List<Chamado> findAll() {
         return chamadoRepository.findAll();
