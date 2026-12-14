@@ -12,6 +12,9 @@ public class StanderError implements Serializable {
 
     public StanderError(Long timestamp, Integer status, String error) {
         super();
+        this.timestamp = timestamp;
+        this.status = status;
+        this.error = error;
     }
     public StanderError(Long timestamp, Integer status, String error, String path) {
         super();

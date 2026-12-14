@@ -20,8 +20,14 @@ public class Chamado implements Serializable {
     private LocalDate dataFechamento;
     private Prioridade prioridade;
     private Status status;
+    @Column(length = 120)
     private String titulo;
+    @Column(length = 2000)
     private String Observacao;
+
+
+    @Column(length = 1000)
+    private String analiseIA;
 
 
     @ManyToOne

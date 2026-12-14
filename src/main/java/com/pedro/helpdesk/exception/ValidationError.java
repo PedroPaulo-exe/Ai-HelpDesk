@@ -8,8 +8,8 @@ public class ValidationError extends StanderError {
 
     private List<FieldMessage> fieldMessagesErros = new ArrayList<>();
 
-    public ValidationError(Long timestamp,Integer status, String error, String message) {
-        super(timestamp, status, error);
+    public ValidationError(Long timestamp, Integer status, String error, String path) {
+        super(timestamp, status, error, path);
     }
 
     public List<FieldMessage> getFieldMessagesErros() {
