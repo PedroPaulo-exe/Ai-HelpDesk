@@ -4,32 +4,34 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pedro.helpdesk.classes.Tecnico;
 import com.pedro.helpdesk.enums.Perfil;
-import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import org.hibernate.validator.constraints.br.CPF;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-public class TecnicoDTO {
+public class TecnicoDTO implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     protected Integer id;
-    @NotNull(message = "Nome é obrigatório")
+    @NotBlank(message = "Nome é obrigatório")
     @Size(max = 100, message = "No máximo 100 caracteres")
     protected String nome;
-    @NotNull(message = "Cpf é obrigatório")
+    @NotBlank(message = "Cpf é obrigatório")
     @CPF(message = "Cpf inválido")
     protected String cpf;
-    @NotNull(message = "Email é obrigatório")
+    @NotBlank(message = "Email é obrigatório")
     @Email(message = "Email inválido")
     protected String email;
 
     //Obrigatorio apenas no cadastro
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
-    @NotNull(message = "Senha é obrigatório")
+    @Size(min = 3, message = "Senha deve ter no mínimo 3 caracteres")
     protected String senha;
 
     protected Set<Integer> perfis = new HashSet<>();
@@ -94,7 +96,7 @@ public class TecnicoDTO {
     }
 
     public void setEmail(String email) {
-        this.email = email;
+        this.email = email == null ? null : email.trim().toLowerCase();
     }
 
     public Set<Perfil> getPerfis() {
