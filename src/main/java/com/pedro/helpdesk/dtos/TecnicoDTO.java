@@ -1,10 +1,14 @@
 package com.pedro.helpdesk.dtos;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pedro.helpdesk.classes.Tecnico;
 import com.pedro.helpdesk.enums.Perfil;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import org.hibernate.validator.constraints.br.CPF;
 
 import java.time.LocalDate;
 import java.util.HashSet;
@@ -14,11 +18,17 @@ import java.util.stream.Collectors;
 public class TecnicoDTO {
     protected Integer id;
     @NotNull(message = "Nome é obrigatório")
+    @Size(max = 100, message = "No máximo 100 caracteres")
     protected String nome;
     @NotNull(message = "Cpf é obrigatório")
+    @CPF(message = "Cpf inválido")
     protected String cpf;
     @NotNull(message = "Email é obrigatório")
+    @Email(message = "Email inválido")
     protected String email;
+
+    //Obrigatorio apenas no cadastro
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     @NotNull(message = "Senha é obrigatório")
     protected String senha;
 
@@ -65,8 +75,10 @@ public class TecnicoDTO {
         return cpf;
     }
 
+
+    //Filtro para só armazenar os números e não pontos
     public void setCpf(String cpf) {
-        this.cpf = cpf;
+        this.cpf = cpf == null ? null : cpf.replaceAll("\\D", "");
     }
 
     public String getSenha() {

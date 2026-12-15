@@ -10,6 +10,7 @@ import com.pedro.helpdesk.repository.TecnicoRepository;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -58,6 +59,7 @@ public class TecnicoService {
             throw new DataIntegrityViolationException("Email já cadastrado no sistema");
         }
     }
+    @Transactional
     public void deletarTecnico(Integer id){
         Tecnico tecnicoLocalizado = buscarPorId(id);
         if ( tecnicoLocalizado.getChamado().size() > 0){

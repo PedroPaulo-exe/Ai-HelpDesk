@@ -47,4 +47,9 @@ public class ChamadoResource {
         Chamado chamado = chamadoService.atualizarChamado(id, chamadoDTO);
         return ResponseEntity.ok().body(new ChamadoDTO(chamado));
     }
+    @DeleteMapping(value = "/{id}")
+    public ResponseEntity<ChamadoDTO> deletarChamado(@PathVariable Integer id) {
+        chamadoService.deletarChamado(id);
+        return ResponseEntity.noContent().build();
+    }
 }

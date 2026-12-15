@@ -10,6 +10,7 @@ import com.pedro.helpdesk.repository.PessoaRepository;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -59,6 +60,7 @@ public class ClienteService {
         }
     }
 
+    @Transactional
     public void deletarCliente(Integer id) {
         Cliente clienteLocalizado = buscarPorId(id);
         if (clienteLocalizado.getChamado().size() > 0) {
