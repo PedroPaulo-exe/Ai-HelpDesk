@@ -1,7 +1,9 @@
+name: ai-helpdesk
+
 services:
   db:
     image: postgres:17
-    container_name: helpdesk-db
+    container_name: ai-helpdesk-db
     environment:
       POSTGRES_DB: helpdesk
       POSTGRES_USER: ${DB_USER:-postgres}
@@ -15,10 +17,11 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+    restart: unless-stopped
 
   app:
     build: .
-    container_name: helpdesk-app
+    container_name: ai-helpdesk-app
     depends_on:
       db:
         condition: service_healthy
@@ -27,9 +30,12 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/helpdesk
       SPRING_DATASOURCE_USERNAME: ${DB_USER:-postgres}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-admin123}
-      SPRING_JPA_HIBERNATE_DDL_AUTO: create
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODELO: ${GEMINI_MODELO:-gemini-flash-latest}
     ports:
       - "8080:8080"
+    restart: unless-stopped
 
 volumes:
   pgdata:

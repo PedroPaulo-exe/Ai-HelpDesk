@@ -14,7 +14,10 @@ RUN mvn -B package -DskipTests
 FROM eclipse-temurin:25-jre
 WORKDIR /app
 
+RUN useradd --system --create-home helpdesk
+USER helpdesk
+
 COPY --from=build /app/target/*.jar app.jar
 
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]
