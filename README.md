@@ -4,14 +4,13 @@ Sistema de Help Desk feito em Java com Spring Boot. Técnicos e clientes são ca
 
 | | |
 |---|---|
-| **Repositório** | https://github.com/PedroPaulo-exe/Ai-HelpDesk |
 | **Site no ar** | https://ai-helpdesk-3yiv.onrender.com |
-| **API no ar** | https://ai-helpdesk-3yiv.onrender.com/chamados |
-| **Front-end** | http://localhost:8080 (servido pelo próprio Spring Boot) |
-| **API** | http://localhost:8080/chamados, /tecnicos, /clientes, /ia |
-| **Banco** | PostgreSQL na porta `5433` |
+| **Status da IA** | https://ai-helpdesk-3yiv.onrender.com/ia/status |
+| **Repositório** | https://github.com/PedroPaulo-exe/Ai-HelpDesk |
 
-> **Primeiro acesso:** o site roda no plano gratuito do Render e "dorme" quando fica parado. A primeira visita pode levar de 30 a 60 segundos para carregar.
+> **Primeiro acesso:** o site roda no plano gratuito do Render, que "dorme" quando fica um tempo sem uso. A primeira visita pode levar de 30 a 60 segundos para carregar; depois disso fica normal.
+
+O site é público e ainda não tem login, então os dados de exemplo podem ter sido alterados por outras pessoas.
 
 ## Sumário
 
@@ -23,7 +22,8 @@ Sistema de Help Desk feito em Java com Spring Boot. Técnicos e clientes são ca
 6. [Triagem com IA](#triagem-com-ia)
 7. [Estrutura do projeto](#estrutura-do-projeto)
 8. [Testes](#testes)
-9. [Limitações conhecidas](#limitações-conhecidas)
+9. [Deploy](#deploy)
+10. [Limitações conhecidas](#limitações-conhecidas)
 
 ## Funcionalidades
 
@@ -171,7 +171,28 @@ O caminho de uma requisição é **resource** (recebe e valida) → **service** 
 
 Os testes usam o perfil `test`, com H2 em memória, então não precisam do PostgreSQL nem do Docker. Por enquanto existe só o teste que verifica se a aplicação sobe.
 
+## Deploy
+
+A aplicação está no [Render](https://render.com), no plano gratuito:
+
+- **Web Service:** construído a partir do `Dockerfile` do repositório. O Spring Boot serve a API e o front-end juntos, então é um serviço só.
+- **PostgreSQL:** banco gerenciado do próprio Render, ligado à aplicação pela conexão interna.
+
+Variáveis configuradas no Web Service:
+
+| Variável | Valor |
+|---|---|
+| `SPRING_PROFILES_ACTIVE` | `dev` (cria os dados de exemplo quando o banco está vazio) |
+| `SPRING_DATASOURCE_URL` | `jdbc:postgresql://<host interno>:5432/<banco>` |
+| `DB_USER` e `DB_PASSWORD` | usuário e senha gerados pelo Render para o banco |
+| `GEMINI_API_KEY` | chave do Google Gemini |
+| `PORT` | `8080` |
+
+A URL que o Render mostra vem no formato `postgresql://usuario:senha@host/banco`. O Spring precisa dela como `jdbc:postgresql://host:5432/banco`, com usuário e senha nas variáveis separadas.
+
 ## Limitações conhecidas
+
+- **Plano gratuito:** o serviço dorme sem uso, e a primeira requisição depois disso é lenta.
 
 - **Sem login:** os perfis (admin, técnico, cliente) são salvos no cadastro, mas ainda não existe autenticação. Qualquer pessoa com acesso à página vê e altera tudo.
 - **Prioridade "Automática" no formulário:** a API ainda exige a prioridade ao salvar, então essa opção volta com erro de validação. Use o botão **Sugerir prioridade** e aplique a sugestão.
