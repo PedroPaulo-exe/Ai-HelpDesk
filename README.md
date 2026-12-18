@@ -5,9 +5,13 @@ Sistema de Help Desk feito em Java com Spring Boot. Técnicos e clientes são ca
 | | |
 |---|---|
 | **Repositório** | https://github.com/PedroPaulo-exe/Ai-HelpDesk |
+| **Site no ar** | https://ai-helpdesk-3yiv.onrender.com |
+| **API no ar** | https://ai-helpdesk-3yiv.onrender.com/chamados |
 | **Front-end** | http://localhost:8080 (servido pelo próprio Spring Boot) |
 | **API** | http://localhost:8080/chamados, /tecnicos, /clientes, /ia |
 | **Banco** | PostgreSQL na porta `5433` |
+
+> **Primeiro acesso:** o site roda no plano gratuito do Render e "dorme" quando fica parado. A primeira visita pode levar de 30 a 60 segundos para carregar.
 
 ## Sumário
 
