@@ -77,7 +77,7 @@ public class IAService {
         try {
             Client client = Client.builder()
                     .apiKey(apiKey)
-                    .httpOptions(HttpOptions.builder().timeout(20000).build())
+                    .httpOptions(HttpOptions.builder().timeout(60000).build())
                     .build();
 
             RetryTemplate retryTemplate = new RetryTemplate(RetryPolicy.builder()
