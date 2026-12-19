@@ -412,7 +412,6 @@ export function abrirModalChamado(chamado = null) {
                         <button type="button" class="btn btn-secundario btn-sm btn-sugerir" data-analisar>${svgIcone('ia')}Sugerir prioridade</button>
                     </div>
                     <div class="segmentado">
-                        ${!editando ? `<label class="opcao-ia"><input type="radio" name="prioridade" value="auto" checked>${svgIcone('ia')}Automática</label>` : ''}
                         ${[...PRIORIDADES].reverse().map(p => `<label><input type="radio" name="prioridade" value="${p.codigo}" ${editando && p.codigo === c.prioridade ? 'checked' : ''}>${svgIcone(p.icone)}${p.rotulo}</label>`).join('')}
                     </div>
                     <p class="dica" data-dica style="margin-top:6px"></p>
@@ -438,11 +437,13 @@ export function abrirModalChamado(chamado = null) {
             const atualizarContador = () => { contador.textContent = `${observacao.value.length}/2000`; };
             const atualizarDica = () => {
                 const valor = getPrioridadeSelecionada();
-                if (valor === 'auto') {
-                    dica.textContent = estado.ia.geminiAtivo
-                        ? 'O Gemini define a prioridade quando o chamado for salvo.'
-                        : 'As regras por palavra-chave definem a prioridade quando o chamado for salvo.';
-                } else if (sugestao && Number(valor) === sugestao.prioridade) {
+                const btnAplicar = areaSugestao.querySelector('[data-aplicar]');
+                if (btnAplicar) {
+                    const aplicada = sugestao && Number(valor) === sugestao.prioridade;
+                    btnAplicar.disabled = aplicada;
+                    btnAplicar.innerHTML = `${svgIcone('check', 'icone-sm')}${aplicada ? 'Aplicada' : 'Aplicar'}`;
+                }
+                if (sugestao && valor !== null && Number(valor) === sugestao.prioridade) {
                     dica.textContent = 'Prioridade sugerida pela triagem. A justificativa fica registrada no chamado.';
                 } else {
                     dica.textContent = valor === null ? 'Escolha a prioridade ou peça uma sugestão.' : 'Prioridade definida por você.';
@@ -474,20 +475,20 @@ export function abrirModalChamado(chamado = null) {
                         ? `Gemini${estado.ia.modelo ? ` (${estado.ia.modelo})` : ''}`
                         : 'Regras por palavra-chave';
                     areaSugestao.innerHTML = `<div class="caixa-ia">
-                        <div class="caixa-ia-topo">${svgIcone('ia')}Sugestão da triagem</div>
+                        <div class="caixa-ia-topo">
+                            ${svgIcone('ia')}Sugestão: ${tagPrioridade(sugestao.prioridade)}
+                            <button type="button" class="btn btn-secundario btn-sm" style="margin-left:auto" data-aplicar aria-label="Aplicar prioridade ${escapeHtml(p.rotulo.toLowerCase())}"></button>
+                        </div>
                         <p>${escapeHtml(sugestao.justificativa)}</p>
                         <div class="caixa-ia-acoes">
-                            ${tagPrioridade(sugestao.prioridade)}
-                            <button type="button" class="btn btn-secundario btn-sm" data-aplicar>${svgIcone('check', 'icone-sm')}Usar prioridade ${escapeHtml(p.rotulo.toLowerCase())}</button>
                             <span class="fonte">${escapeHtml(fonte)}</span>
                         </div>
                     </div>`;
-                    areaSugestao.querySelector('[data-aplicar]').addEventListener('click', e => {
+                    areaSugestao.querySelector('[data-aplicar]').addEventListener('click', () => {
                         form.querySelector(`input[name="prioridade"][value="${sugestao.prioridade}"]`).checked = true;
-                        e.currentTarget.disabled = true;
-                        e.currentTarget.innerHTML = `${svgIcone('check', 'icone-sm')}Aplicada`;
                         atualizarDica();
                     });
+                    atualizarDica();
                 } catch (erro) {
                     areaSugestao.innerHTML = '';
                     if (erro.campos.length) exibirErros(form, erro.campos);
@@ -510,9 +511,7 @@ export function abrirModalChamado(chamado = null) {
                 if (getPrioridadeSelecionada() === null) erros.push({ field: 'prioridade', message: 'Escolha a prioridade' });
                 if (erros.length) { exibirErros(form, erros); return; }
 
-                const valorPrioridade = getPrioridadeSelecionada();
-                const automatica = valorPrioridade === 'auto';
-                const prioridade = automatica ? null : Number(valorPrioridade);
+                const prioridade = Number(getPrioridadeSelecionada());
                 const corpo = {
                     titulo: titulo.value.trim(),
                     observacao: observacao.value.trim(),
@@ -524,21 +523,14 @@ export function abrirModalChamado(chamado = null) {
                 };
 
                 const salvar = form.querySelector('[data-salvar]');
-                setCarregando(salvar, true, automatica ? 'Fazendo a triagem...' : 'Salvando...');
+                setCarregando(salvar, true, 'Salvando...');
                 try {
                     const resposta = editando
                         ? await api.atualizar('chamados', c.id, corpo)
                         : await api.criar('chamados', corpo);
                     fechar();
                     await carregarDados();
-                    if (automatica && resposta) {
-                        mostrarToast(`Chamado #${resposta.id} aberto`, {
-                            texto: `Prioridade ${buscarPrioridade(resposta.prioridade).rotulo.toLowerCase()}, definida pela triagem automática.`,
-                            tipo: 'ia', duracao: 6000,
-                        });
-                    } else {
-                        mostrarToast(editando ? 'Alterações salvas' : `Chamado #${resposta?.id ?? ''} aberto`);
-                    }
+                    mostrarToast(editando ? 'Alterações salvas' : `Chamado #${resposta?.id ?? ''} aberto`);
                 } catch (erro) {
                     setCarregando(salvar, false);
                     if (!exibirErros(form, erro.campos)) {
